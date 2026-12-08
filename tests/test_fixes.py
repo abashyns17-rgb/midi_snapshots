@@ -116,12 +116,50 @@ class MonitorTests(unittest.TestCase):
         sent = []
         generator = TimecodeGenerator(mock.Mock(out=mock.Mock(send=sent.append)))
         generator.configure(25, False, "01:02:03:04")
-        generator._send_midi_timecode("01:02:03:04")
+        sent += generator._quarter_frames("01:02:03:04")
         monitor = Monitor()
         lines = [line for m in sent for line in monitor.feed(m, 0.0)]
         self.assertEqual(lines, ["TC running from 01:02:03:04 @ 25 fps"])
         self.assertIn("tc=running 01:02:03:04 @ 25 fps", monitor.status(1.0))
         self.assertEqual(monitor.check_stopped(1.0), ["TC stopped at 01:02:03:04"])
+
+
+class QuarterFrameTests(unittest.TestCase):
+    def run_generator(self, fps, drop, start, length=1.0):
+        sent = []
+        out = mock.Mock(send=lambda m: sent.append((time.perf_counter(), m)))
+        generator = TimecodeGenerator(mock.Mock(out=out))
+        generator.configure(fps, drop, start)
+        generator.start()
+        time.sleep(length)
+        generator.stop()
+        return sent
+
+    def test_standard_spacing_and_positions(self):
+        cases = ((24, False, "00:00:00:00", 24, "24"), (25, False, "00:00:00:00", 25, "25"),
+                 (29.97, True, "00:00:59;00", 29.97, "29.97df"), (30, False, "23:59:59:00", 30, "30"),
+                 (50, False, "00:00:00:00", 25, "25"), (59.94, True, "00:00:00;00", 29.97, "29.97df"))
+        for fps, drop, start, wire_fps, rate in cases:
+            with self.subTest(fps=fps):
+                sent = self.run_generator(fps, drop, start, 1.2)
+                self.assertEqual([m.frame_type for _, m in sent], [i % 8 for i in range(len(sent))])
+                span = sent[-1][0] - sent[0][0]
+                self.assertAlmostEqual((len(sent) - 1) / span, wire_fps * 4, delta=wire_fps * 0.1)
+
+                monitor, positions = Monitor(), []
+                for at, m in sent:
+                    monitor.feed(m, at)
+                    if m.frame_type == 7:
+                        positions.append(monitor.timecode)
+                self.assertEqual(monitor.rate, rate)
+                tc = Timecode(wire_fps, drop)
+                frames = []
+                for text in positions:
+                    tc.set(text)
+                    frames.append(tc.to_frames())
+                day = Timecode(wire_fps, drop, "23:59:59" + (";" if drop else ":") + "00").to_frames()
+                day += round(wire_fps)
+                self.assertEqual({(b - a) % day for a, b in zip(frames, frames[1:])}, {2})
 
 
 class GuiTests(unittest.TestCase):

@@ -4,6 +4,9 @@ Real-time Timecode Generator
 Generates SMPTE timecode in real-time with MIDI output
 """
 
+import contextlib
+import ctypes
+import sys
 import time
 import threading
 import mido
@@ -11,6 +14,19 @@ from typing import Optional, Callable, Union
 from fractions import Fraction
 
 from .timecode import Timecode, TimecodeConfig
+
+
+@contextlib.contextmanager
+def _fine_sleep():
+    """Ask Windows for 1 ms sleeps; its default can be about 15 ms"""
+    winmm = ctypes.WinDLL("winmm") if sys.platform == "win32" else None
+    if winmm:
+        winmm.timeBeginPeriod(1)
+    try:
+        yield
+    finally:
+        if winmm:
+            winmm.timeEndPeriod(1)
 
 
 class TimecodeGenerator:
@@ -127,48 +143,56 @@ class TimecodeGenerator:
         return self.timecode.to_frames()
     
     def _generator_loop(self):
-        """Main generator loop - runs in separate thread"""
-        last_sent_frame = -1  # Track the last frame we sent to avoid duplicates
-        
-        while not self.stop_event.is_set():
-            if not self.is_running:
-                break
-            
-            # Calculate expected frame based on elapsed time
-            elapsed_time = time.perf_counter() - self.start_time
-            expected_frames = round(elapsed_time * float(self.timecode.fps)) + self.start_offset_frames
-            
-            # Only send MIDI timecode if we've moved to a new frame
-            if expected_frames != last_sent_frame:
-                # Update timecode to expected frame
-                self.timecode.set_frames(expected_frames)
-                
-                # Output current timecode
-                current_tc = self.timecode.to_string()
-                
-                # Send MIDI timecode if MIDI output is available
-                self._send_midi_timecode(current_tc)
-                
-                # Call callback if provided
-                if self.on_timecode_callback:
-                    try:
-                        self.on_timecode_callback(current_tc)
-                    except Exception as e:
-                        print(f"Error in timecode callback: {e}")
-                
-                last_sent_frame = expected_frames
-            
-            # Sleep until next frame (use precise timing)
-            next_frame_time = (expected_frames + 1 - self.start_offset_frames) / float(self.timecode.fps)
-            sleep_time = max(0, next_frame_time - elapsed_time)
-            
-            if sleep_time > 0:
-                time.sleep(sleep_time)
-    
+        """
+        Send one quarter-frame message every quarter of a frame.
+        Eight of them carry one position, so a position spans two frames.
+        MTC stops at 30 fps: faster timebases are sent at half their rate.
+        """
+        divisor = 2 if self.timecode.fps > 30 else 1
+        fps = self.timecode.fps / divisor
+        wire = Timecode(fps, self.drop_frame)
+        wire_start = self.start_offset_frames // divisor
+        quarters_per_second = float(fps) * 4
+
+        elapsed = time.perf_counter() - self.start_time
+        quarter = int(elapsed * quarters_per_second) // 8 * 8
+        shown = None
+        messages = []
+
+        with _fine_sleep():
+            while not self.stop_event.is_set():
+                wait = self.start_time + quarter / quarters_per_second - time.perf_counter()
+                if wait > 0:
+                    time.sleep(min(wait, 0.001))
+                    continue
+                if wait < -1.0:
+                    # Stalled (e.g. the PC slept): rejoin rather than send a burst
+                    elapsed = time.perf_counter() - self.start_time
+                    quarter = int(elapsed * quarters_per_second) // 8 * 8
+                    continue
+
+                if quarter % 8 == 0:
+                    wire.set_frames(wire_start + quarter // 4)
+                    messages = self._quarter_frames(wire.to_string())
+                self._send(messages[quarter % 8])
+
+                frame = self.start_offset_frames + quarter * divisor // 4
+                if frame != shown:
+                    shown = frame
+                    self.timecode.set_frames(frame)
+                    if self.on_timecode_callback:
+                        try:
+                            self.on_timecode_callback(self.timecode.to_string())
+                        except Exception as e:
+                            print(f"Error in timecode callback: {e}")
+                quarter += 1
+
     def _mtc_rate_code(self):
         """Map selected fps to MTC's 4 legal rate codes"""
         f = float(self.timecode.fps)
-        if abs(f - 24.0) < 1e-3 or abs(f - 23.976) < 1e-2:
+        if f > 30:
+            f /= 2
+        if abs(f - 24.0) < 1e-2 or abs(f - 23.976) < 1e-2:
             return 0b00  # 24 fps (23.976 is signaled as 24)
         if abs(f - 25.0) < 1e-3:
             return 0b01  # 25 fps
@@ -177,58 +201,23 @@ class TimecodeGenerator:
         # 30 fps (and 29.97 non-drop is signaled as 30)
         return 0b11
 
-    def _send_midi_timecode(self, timecode_str: str):
-        """Send MIDI timecode message"""
-        if not self.midi_io.out:
+    def _quarter_frames(self, timecode_str: str) -> list:
+        """The eight quarter-frame messages that encode one position"""
+        hh, mm, ss, ff = map(int, timecode_str.replace(";", ":").split(":"))
+        hh |= self._mtc_rate_code() << 5  # 0rrhhhhh: rate code + hours
+        values = [nibble for part in (ff, ss, mm, hh) for nibble in (part & 0x0F, part >> 4)]
+        return [mido.Message('quarter_frame', frame_type=i, frame_value=v)
+                for i, v in enumerate(values)]
+
+    def _send(self, msg):
+        """Send to the MIDI output, if one is connected"""
+        out = self.midi_io.out
+        if not out:
             return
-        
         try:
-            # Parse timecode string to get components
-            tc_parts = timecode_str.replace(";", ":").split(":")
-            if len(tc_parts) != 4:
-                return
-            
-            hh, mm, ss, ff = map(int, tc_parts)
-            
-            # Get MTC rate code for quarter-frame type 7
-            rr = self._mtc_rate_code()
-            
-            # MIDI Timecode Quarter Frame message
-            # Format: 0xF1 followed by 7-bit timecode data
-            # The 7 bits encode the timecode component and value
-            
-            # Send 8 quarter-frame messages for complete timecode
-            quarter_frames = [
-                (ff & 0x0F, 0),           # Frame count low nibble
-                ((ff >> 4) & 0x01, 1),    # Frame count high bit
-                (ss & 0x0F, 2),           # Seconds low nibble  
-                ((ss >> 4) & 0x03, 3),    # Seconds high bits (corrected to 3 bits max)
-                (mm & 0x0F, 4),           # Minutes low nibble
-                ((mm >> 4) & 0x03, 5),    # Minutes high bits (corrected to 3 bits max)
-                (hh & 0x0F, 6),           # Hours low nibble
-                (((rr & 0x03) << 1) | ((hh >> 4) & 0x01), 7)  # 0rrh: rate code + hour MSB
-            ]
-            
-            for value, quarter in quarter_frames:
-                try:
-                    msg = mido.Message(
-                        'quarter_frame',
-                        frame_type=(quarter & 0x07),
-                        frame_value=(value & 0x0F)
-                    )
-                    self.midi_io.out.send(msg)
-                except Exception as e:
-                    print(f"Could not send timecode quarter-frame: {e}")
-                
-                # Small delay between quarter frames for proper MIDI timing
-                time.sleep(0.001)
-                
+            out.send(msg)
         except Exception as e:
-            print(f"Error sending MIDI timecode: {e}")
-    
-    def send_full_timecode(self, timecode_str: str):
-        """Send complete timecode as MIDI Timecode Quarter Frame messages"""
-        self._send_midi_timecode(timecode_str)
+            print(f"Could not send timecode quarter-frame: {e}")
 
 
 class TimecodeGeneratorConfig:

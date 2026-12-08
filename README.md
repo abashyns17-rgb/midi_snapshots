@@ -191,8 +191,6 @@ The UI tests open a hidden window, so they need a desktop session.
 
 ## Known limitations
 
-- MIDI timecode output does not follow the standard quarter-frame spacing (see
-  [TIMECODE_README.md](TIMECODE_README.md)).
 - The monitor and timecode threads update the UI directly, which can crash it.
 - No virtual port is created by the tool.
 

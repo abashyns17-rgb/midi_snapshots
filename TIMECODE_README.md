@@ -38,13 +38,19 @@ midi-snapshots send locate 01:00:00:00 --fps 25 -p "loopMIDI Port"
 drop-frame. Drop-frame skips frame numbers 00-01 (29.97) or 00-03 (59.94) at the
 start of every minute except each tenth.
 
-## Known limitations of the MIDI output
+## MIDI output
 
-- The generator sends all eight quarter-frame messages (`F1 xx`) on every frame.
-  The MTC standard spreads them over two frames, so receivers may not lock.
-- MTC only defines 24, 25, 29.97 drop and 30 fps. At 48 fps and above, frame
-  numbers over 31 are cut off.
-- Output has not been verified against a receiving device.
+One quarter-frame message (`F1 xx`) is sent every quarter of a frame, so eight
+of them carry one position across two frames: 100 messages a second at 25 fps.
+As usual for MTC, a receiver adds two frames to the position it has just decoded,
+and `monitor` shows the decoded position without that.
+
+MTC only defines 24, 25, 29.97 drop and 30 fps. Faster timebases are sent at
+half their rate: 48 as 24, 50 as 25, 60 as 30, and 59.94 as 29.97. 23.976 is
+labelled 24, and 29.97 non-drop is labelled 30.
+
+Starting does not send a full-frame message; use `send locate` first if a
+receiver needs one. Output has not been verified against a third-party receiver.
 
 ## Tests
 
