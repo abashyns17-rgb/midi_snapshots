@@ -7,7 +7,7 @@ Reusable Actions editor widget that manages action creation and command editing
 import tkinter as tk
 from tkinter import ttk, messagebox
 from typing import Callable, Optional
-from engine_core import summarize_command, Command
+from .engine_core import summarize_command, Command
 
 
 class ActionsPanel(ttk.Frame):
@@ -276,7 +276,7 @@ class ActionsPanel(ttk.Frame):
     # Action management
     def create_action_at_zero(self):
         """Create a new action at time 0.0s"""
-        from engine_core import create_action
+        from .engine_core import create_action
         # Assign original_index based on current position in the list
         original_index = len(self.engine.session["events"])
         self.engine.session["events"].append(create_action(0.0, original_index=original_index))
@@ -514,14 +514,14 @@ class ActionsPanel(ttk.Frame):
 
     def _update_note_name(self):
         """Update the note name display for regular notes"""
-        from engine_core import midi_note_to_name
+        from .engine_core import midi_note_to_name
         note_num = self.note_note_var.get()
         note_name = midi_note_to_name(note_num)
         self.note_name_label.config(text=note_name)
 
     def _update_pat_note_name(self):
         """Update the note name display for poly aftertouch"""
-        from engine_core import midi_note_to_name
+        from .engine_core import midi_note_to_name
         note_num = self.pat_note_var.get()
         note_name = midi_note_to_name(note_num)
         self.pat_note_name_label.config(text=note_name)
@@ -550,7 +550,7 @@ class ActionsPanel(ttk.Frame):
         # Clear and repopulate the list
         self.cmd_list.delete(0, "end")
         for cmd in self.engine.session["events"][self.selected_event_index].get("commands", []):
-            from engine_core import summarize_command
+            from .engine_core import summarize_command
             self.cmd_list.insert("end", summarize_command(cmd))
         
         # Restore selection if it was valid

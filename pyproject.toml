@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "midi-snapshots"
+version = "1.0.0"
+description = "Send timed MIDI to a device or an application under test"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "mido>=1.3.0",
+    "python-rtmidi>=1.5.8",  # compiled from source on Python 3.13+
+    "ttkbootstrap>=1.10.1,<3",  # 3.0 plans to drop the theme names used here
+    "sv-ttk>=2.0.0",
+]
+
+[project.scripts]
+midi-snapshots = "midi_snapshots.snapshot_cli:main"
+midi-sniffer = "midi_snapshots.midi_sniffer:main"
+
+[project.gui-scripts]
+midi-snapshots-ui = "midi_snapshots.snapshot_app:main"

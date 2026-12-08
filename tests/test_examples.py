@@ -3,11 +3,11 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "src"))
 
-from engine_core import SnapshotEngine, summarize_command
-from midi_io import MidiIO
-from snapshot_cli import Scheduler, load_session
+from midi_snapshots.engine_core import SnapshotEngine, summarize_command
+from midi_snapshots.midi_io import MidiIO
+from midi_snapshots.snapshot_cli import Scheduler, load_session
 
 
 class ExampleTests(unittest.TestCase):

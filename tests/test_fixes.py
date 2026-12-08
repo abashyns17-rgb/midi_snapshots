@@ -7,13 +7,15 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-import snapshot_app
-import snapshot_cli
-from engine_core import SnapshotEngine, default_session
-from snapshot_cli import Scheduler
-from timecode import Timecode
+from midi_snapshots import snapshot_app
+from midi_snapshots import snapshot_cli
+from midi_snapshots.engine_core import SnapshotEngine, default_session
+from midi_snapshots.midi_monitor import Monitor
+from midi_snapshots.timecode_generator import TimecodeGenerator
+from midi_snapshots.snapshot_cli import Scheduler
+from midi_snapshots.timecode import Timecode
 
 
 class FakeMidi:
@@ -66,7 +68,7 @@ class TimingTests(unittest.TestCase):
             return mock.Mock()
 
         args = argparse.Namespace(session="s", port="Loop", listen="Loop",
-                                  dry_run=False, repeats=None, duration=None)
+                                  dry_run=False, repeats=None, duration=None, status=None)
         with mock.patch.object(snapshot_cli, "load_session",
                                return_value={**default_session(), **session}),              mock.patch("mido.get_output_names", return_value=["Loop"]),              mock.patch("mido.get_input_names", return_value=["Loop"]),              mock.patch("mido.open_output", return_value=out),              mock.patch("mido.open_input", open_input),              contextlib.redirect_stdout(io.StringIO()) as text:
             snapshot_cli.cmd_play(args)
@@ -107,6 +109,19 @@ class OneShotTests(unittest.TestCase):
         self.assertEqual((sweep[0], sweep[-1]), ("B0 07 00", "B0 07 7F"))
         clock = self.run_cli("clock 120 --time 1")
         self.assertEqual((clock[0], clock.count("F8"), clock[-1]), ("FA", 48, "FC"))
+
+
+class MonitorTests(unittest.TestCase):
+    def test_timecode_stream_becomes_status(self):
+        sent = []
+        generator = TimecodeGenerator(mock.Mock(out=mock.Mock(send=sent.append)))
+        generator.configure(25, False, "01:02:03:04")
+        generator._send_midi_timecode("01:02:03:04")
+        monitor = Monitor()
+        lines = [line for m in sent for line in monitor.feed(m, 0.0)]
+        self.assertEqual(lines, ["TC running from 01:02:03:04 @ 25 fps"])
+        self.assertIn("tc=running 01:02:03:04 @ 25 fps", monitor.status(1.0))
+        self.assertEqual(monitor.check_stopped(1.0), ["TC stopped at 01:02:03:04"])
 
 
 class GuiTests(unittest.TestCase):

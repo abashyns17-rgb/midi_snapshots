@@ -10,7 +10,7 @@ import mido
 from typing import Optional, Callable, Union
 from fractions import Fraction
 
-from timecode import Timecode, TimecodeConfig
+from .timecode import Timecode, TimecodeConfig
 
 
 class TimecodeGenerator:

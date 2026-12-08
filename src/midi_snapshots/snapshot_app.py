@@ -23,10 +23,10 @@ except Exception:
     sv_ttk = None
 
 # Import our modules
-from midi_io import MidiIO
-from engine_core import SnapshotEngine, default_session, APP_FILE_VERSION
-from ui_actions_panel import ActionsPanel
-from timecode_generator import TimecodeGenerator, TimecodeGeneratorConfig
+from .midi_io import MidiIO
+from .engine_core import SnapshotEngine, default_session, APP_FILE_VERSION
+from .ui_actions_panel import ActionsPanel
+from .timecode_generator import TimecodeGenerator, TimecodeGeneratorConfig
 
 APP_TITLE = "Snapshot MIDI Engine"
 
@@ -539,7 +539,7 @@ class SnapshotApp(tk.Tk):
             parent = self.tree.insert("", "end", iid=f"evt{i}", text=action_text,
                                       values=(f"{evt.get('time', 0.0):.3f}", f"{len(evt.get('commands', []))} command(s)"))
             for j, cmd in enumerate(evt.get("commands", [])):
-                from engine_core import summarize_command
+                from .engine_core import summarize_command
                 self.tree.insert(parent, "end", iid=f"evt{i}_cmd{j}", text=f"Cmd {j+1}",
                                  values=("", summarize_command(cmd)))
             self.tree.item(parent, open=True)
@@ -905,6 +905,10 @@ class SnapshotApp(tk.Tk):
             self.tc_status_var.set("Stopped")
 
 
-if __name__ == "__main__":
+def main():
     app = SnapshotApp()
     app.mainloop()
+
+
+if __name__ == "__main__":
+    main()

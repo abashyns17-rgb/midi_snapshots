@@ -1,5 +1,7 @@
 # Code layout
 
+Modules are in `src/midi_snapshots/`; `tests/` and `examples/` are at the top level.
+
 | File | Role |
 |---|---|
 | `engine_core.py` | Session model, transport and scheduling (`SnapshotEngine`) |
@@ -10,6 +12,7 @@
 | `ui_actions_panel.py` | Action and command editor |
 | `snapshot_cli.py` | `ports`, `show`, `play`, `send`, and message timing |
 | `midi_oneshots.py` | The `send` actions |
+| `midi_monitor.py` | The `monitor` command |
 | `midi_sniffer.py` | Standalone script that prints incoming messages |
 | `tests/` | `unittest` suite |
 | `examples/` | Sample sessions |
@@ -32,9 +35,9 @@ Each action in `midi_oneshots.py` builds a list of `(seconds, mido.Message)`.
 ## Using the engine from Python
 
 ```python
-from engine_core import SnapshotEngine, create_action
-from midi_io import MidiIO
-from snapshot_cli import Scheduler
+from midi_snapshots.engine_core import SnapshotEngine, create_action
+from midi_snapshots.midi_io import MidiIO
+from midi_snapshots.snapshot_cli import Scheduler
 
 midi = MidiIO()
 midi.open_output(midi.list_outputs()[0])

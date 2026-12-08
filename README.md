@@ -8,7 +8,7 @@ It has a desktop UI for building sessions and a command line for automation.
 Requires Python 3.10 or newer (tested on 3.10, 3.12 and 3.15).
 
 ```bash
-python -m pip install -r requirements.txt
+python -m pip install .
 ```
 
 On Windows, `python-rtmidi` has no prebuilt package for Python 3.13 and newer,
@@ -17,6 +17,11 @@ Visual Studio or its Build Tools. Python 3.12 installs without a compiler.
 
 For timing tests use Python 3.12 or newer: on Windows, 3.10 can send about
 15 ms late.
+
+This installs the `midi-snapshots` (command line), `midi-snapshots-ui` and
+`midi-sniffer` commands. `python -m midi_snapshots` also runs the command line,
+which helps if Python's Scripts folder is not on `PATH`. When working on the
+code, install with `python -m pip install -e .`.
 
 ## Choosing a MIDI device
 
@@ -31,9 +36,9 @@ Use plain English letters in port names; other characters can show up garbled.
 ## Quick start
 
 ```bash
-python snapshot_cli.py ports
-python snapshot_cli.py play examples/01_scale.json -p wavetable
-python snapshot_app.py
+midi-snapshots ports
+midi-snapshots play examples/01_scale.json -p wavetable
+midi-snapshots-ui
 ```
 
 ## Desktop UI
@@ -57,9 +62,9 @@ the name that matches only one port.
 ### Sessions
 
 ```bash
-python snapshot_cli.py show examples/02_chords.json
-python snapshot_cli.py play examples/02_chords.json -p "loopMIDI Port"
-python snapshot_cli.py play examples/02_chords.json --dry-run
+midi-snapshots show examples/02_chords.json
+midi-snapshots play examples/02_chords.json -p "loopMIDI Port"
+midi-snapshots play examples/02_chords.json --dry-run
 ```
 
 | Option | Meaning |
@@ -74,10 +79,10 @@ Ctrl+C stops playback and sends All Notes Off.
 ### One-shot actions
 
 ```bash
-python snapshot_cli.py send note C4 --length 1 -p "loopMIDI Port"
-python snapshot_cli.py send sweep cc 0 127 --cc 7 --time 2 -p "loopMIDI Port"
-python snapshot_cli.py send program 5 --bank 129 -c 2 -p "loopMIDI Port"
-python snapshot_cli.py send note C4 --dry-run
+midi-snapshots send note C4 --length 1 -p "loopMIDI Port"
+midi-snapshots send sweep cc 0 127 --cc 7 --time 2 -p "loopMIDI Port"
+midi-snapshots send program 5 --bank 129 -c 2 -p "loopMIDI Port"
+midi-snapshots send note C4 --dry-run
 ```
 
 | Group | Actions |
@@ -89,14 +94,36 @@ python snapshot_cli.py send note C4 --dry-run
 | Transport and sync | `start`, `stop`, `continue`, `clock`, `song-position`, `song-select`, `mmc`, `locate` |
 | Other | `sysex`, `raw`, `tune`, `reset`, `panic` |
 
-`python snapshot_cli.py send --help` lists them, and
+`midi-snapshots send --help` lists them, and
 `send ACTION --help` shows the arguments. Channels are 1-16. Notes are numbers
 or names (`C4` is 60).
+
+### Timecode
+
+```bash
+midi-snapshots timecode --fps 29.97df --time 10 -p "loopMIDI Port"
+```
+
+Without `--time` it runs until Ctrl+C.
+
+### Status and monitoring
+
+```bash
+# player and timecode state once a second while a session plays
+midi-snapshots play examples/07_timecode.json -p loopmidi --status
+
+# in a second terminal: watch what arrives on the port
+midi-snapshots monitor -p loopmidi
+```
+
+`monitor` prints ordinary messages as they arrive. Timecode and clock messages
+are summarised once a second (`--status N` changes the interval, `--all` prints
+every message). It reports when timecode starts, jumps by full frame, and stops.
 
 ### Timing
 
 ```bash
-python snapshot_cli.py play examples/08_timing_check.json -p "loopMIDI Port" -l "loopMIDI Port"
+midi-snapshots play examples/08_timing_check.json -p "loopMIDI Port" -l "loopMIDI Port"
 ```
 
 ```

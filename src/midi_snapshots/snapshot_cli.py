@@ -14,10 +14,11 @@ import time
 
 import mido
 
-import midi_oneshots
-from engine_core import SnapshotEngine, default_session, summarize_command
-from midi_io import MidiIO
-from timecode_generator import TimecodeGenerator
+from . import midi_monitor
+from . import midi_oneshots
+from .engine_core import SnapshotEngine, default_session, summarize_command
+from .midi_io import MidiIO
+from .timecode_generator import TimecodeGenerator, TimecodeGeneratorConfig
 
 
 class Scheduler:
@@ -100,6 +101,19 @@ class Timing:
         self.out.close()
 
 
+def player_status(engine, scheduler, interval):
+    """Print player and timecode state now and then every interval seconds"""
+    duration = engine.get_duration()
+    elapsed = min(duration, time.perf_counter() - engine.start_time)
+    generator = engine.timecode_generator
+    tc = "running" if generator.is_running else "stopped"
+    if generator.timecode:
+        tc += f" {generator.get_current_timecode()}"
+    print(f"STATUS player={engine.state} repeat={engine.current_repeat + 1}/{engine.get_repeats()} "
+          f"elapsed={elapsed:.2f}/{duration:.2f}s tc={tc}", flush=True)
+    scheduler.after(int(interval * 1000), player_status, engine, scheduler, interval)
+
+
 def load_session(path):
     with open(path, encoding="utf-8") as f:
         data = json.load(f)
@@ -118,7 +132,7 @@ def find_port(wanted, names, kind="output"):
     if len(matches) == 1:
         return matches[0]
     problem = "matches several" if matches else "matches no"
-    raise ValueError(f"'{wanted}' {problem} {kind} ports (see: snapshot_cli.py ports)")
+    raise ValueError(f"'{wanted}' {problem} {kind} ports (see: midi-snapshots ports)")
 
 
 def cmd_ports(args):
@@ -168,10 +182,14 @@ def cmd_play(args):
 
     try:
         engine.start()
+        if args.status:
+            player_status(engine, scheduler, args.status)
         scheduler.run_while(lambda: engine.state == "running")
         if timing:
             time.sleep(0.5)  # allow the last messages to arrive
             print(f"Not heard: {len(timing.pending)}")
+        if args.status:
+            print("STATUS player=finished", flush=True)
     except KeyboardInterrupt:
         print("\nStopped.")
     finally:
@@ -243,8 +261,38 @@ def cmd_send(args):
         sys.exit(1)
 
 
+def cmd_timecode(args):
+    drop_frame = args.fps.endswith("df")
+    fps = float(args.fps.removesuffix("df"))
+    start = TimecodeGeneratorConfig.normalize_start_timecode(args.start, drop_frame)
+    midi = MidiIO()
+    generator = TimecodeGenerator(midi)
+    generator.configure(fps, drop_frame, start)  # rejects a bad start time
+    port_name = find_port(args.port, midi.list_outputs())
+    midi.out = mido.open_output(port_name)
+    length = f"for {args.time}s" if args.time else "until Ctrl+C"
+    print(f"Timecode {args.fps} fps from {start} to {port_name}, {length}", flush=True)
+    try:
+        generator.start()
+        began = time.perf_counter()
+        while args.time is None or time.perf_counter() - began < args.time:
+            time.sleep(0.05)
+            print(f"\r{generator.get_current_timecode()}", end="", flush=True)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        generator.stop()
+        midi.close_output()
+        print(f"\nStopped at {generator.get_current_timecode()}")
+
+
+def cmd_monitor(args):
+    midi_monitor.run(find_port(args.port, MidiIO().list_inputs(), "input"),
+                     args.all, args.status, args.time)
+
+
 def main():
-    parser = argparse.ArgumentParser(description="Snapshot MIDI Engine command line")
+    parser = argparse.ArgumentParser(prog="midi-snapshots", description="Snapshot MIDI Engine command line")
     sub = parser.add_subparsers(dest="command", required=True)
 
     sub.add_parser("ports", help="list MIDI ports").set_defaults(func=cmd_ports)
@@ -260,7 +308,16 @@ def main():
     play.add_argument("-d", "--duration", type=float, help="override cycle length in seconds")
     play.add_argument("-l", "--listen", help="input port to time messages on, e.g. the same loopback")
     play.add_argument("--dry-run", action="store_true", help="log messages without sending")
+    play.add_argument("--status", type=midi_oneshots.ranged(0.1, 3600, float), nargs="?",
+                      const=1.0, help="print player and timecode state every N seconds (default 1)")
     play.set_defaults(func=cmd_play)
+
+    mon = sub.add_parser("monitor", help="watch an input port")
+    mon.add_argument("-p", "--port", required=True, help="input port: number or name")
+    mon.add_argument("--all", action="store_true", help="print every message, timecode included")
+    mon.add_argument("--status", type=float, default=1.0, help="summary every N seconds, 0 = off")
+    mon.add_argument("--time", type=float, help="seconds to run (default: until Ctrl+C)")
+    mon.set_defaults(func=cmd_monitor)
 
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("-p", "--port", help="output port: number or name")
@@ -269,6 +326,13 @@ def main():
     send = sub.add_parser("send", help="send a one-shot action")
     midi_oneshots.add_actions(send, common)
     send.set_defaults(func=cmd_send)
+
+    tc = sub.add_parser("timecode", help="run MIDI timecode")
+    tc.add_argument("-p", "--port", required=True, help="output port: number or name")
+    tc.add_argument("--fps", default="30", choices=["23.976", "24", "25", "29.97", "29.97df", "30"])
+    tc.add_argument("--start", default="00:00:00:00", help="HH:MM:SS:FF")
+    tc.add_argument("--time", type=float, help="seconds to run (default: until Ctrl+C)")
+    tc.set_defaults(func=cmd_timecode)
 
     args = parser.parse_args()
     try:

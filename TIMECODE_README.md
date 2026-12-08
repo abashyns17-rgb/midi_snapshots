@@ -20,10 +20,16 @@ A session can contain `start_tc` and `stop_tc` commands, using the frame rate
 in its `timecode_config`. See `examples/07_timecode.json`. Stop the generator
 before starting it again from another position.
 
+To run timecode on its own:
+
+```bash
+midi-snapshots timecode --fps 25 --start 01:00:00:00 -p "loopMIDI Port"
+```
+
 To jump a receiver to a position with a single full-frame message:
 
 ```bash
-python snapshot_cli.py send locate 01:00:00:00 --fps 25 -p "loopMIDI Port"
+midi-snapshots send locate 01:00:00:00 --fps 25 -p "loopMIDI Port"
 ```
 
 ## Frame rates
@@ -43,7 +49,7 @@ start of every minute except each tenth.
 ## Tests
 
 ```bash
-python timecode.py
-python timecode_generator.py
+python -m midi_snapshots.timecode
+python -m midi_snapshots.timecode_generator
 python -m unittest discover -s tests
 ```
