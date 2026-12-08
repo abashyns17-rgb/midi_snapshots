@@ -1,0 +1,18 @@
+# Snapshot MIDI Engine - Python Dependencies
+# Core MIDI functionality
+mido>=1.3.0
+python-rtmidi>=1.5.8  # mido's default backend
+
+# GUI and theming (optional - fallback available)
+ttkbootstrap>=1.10.1
+sv-ttk>=2.0.0
+
+# Standard library dependencies (included with Python)
+# - tkinter (GUI framework)
+# - threading (for timecode generator)
+# - queue (for MIDI input handling)
+# - time (for timing operations)
+# - json (for session management)
+# - fractions (for precise frame rate calculations)
+# - dataclasses (for configuration objects)
+# - typing (for type hints)
