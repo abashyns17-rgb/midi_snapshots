@@ -197,36 +197,18 @@ class Timecode:
         """Convert total frames to drop-frame timecode"""
         nominal_fps = self._get_nominal_fps()
         drop = self._get_drop_count()
-        
-        # Precompute constants
-        frames_per_hour = nominal_fps * 60 * 60 - drop * 54
+
         frames_per_10_minutes = nominal_fps * 60 * 10 - drop * 9
         frames_per_minute_dropped = nominal_fps * 60 - drop
-        
-        F = total_frames
-        
-        # Calculate 10-minute blocks
-        n10 = F // frames_per_10_minutes
-        rem = F % frames_per_10_minutes
-        
-        # Calculate minutes within current 10-minute block
-        mm10 = rem // frames_per_minute_dropped
-        if mm10 > 9:
-            mm10 = 9
-        
-        # Calculate frames consumed by these minutes
-        f_mm = mm10 * frames_per_minute_dropped
-        rem2 = rem - f_mm
-        
-        # Calculate seconds and frames within current minute
-        ss = rem2 // nominal_fps
-        ff = rem2 % nominal_fps
-        
-        # Calculate hours and minutes
-        hh = (n10 // 6) % 24
-        mm = (n10 % 6) * 10 + mm10
-        
-        self._hh, self._mm, self._ss, self._ff = hh, mm, ss, ff
+
+        # Add back the skipped frame numbers, then count as non-drop.
+        # The first minute of each 10-minute block skips nothing.
+        blocks, rem = divmod(total_frames, frames_per_10_minutes)
+        skipped = drop * 9 * blocks
+        if rem >= drop:
+            skipped += drop * ((rem - drop) // frames_per_minute_dropped)
+
+        self._frames_to_ndf_timecode(total_frames + skipped)
     
     def _df_timecode_to_frames(self) -> int:
         """Convert drop-frame timecode to total frames"""

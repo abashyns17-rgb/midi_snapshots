@@ -81,7 +81,7 @@ class SnapshotApp(tk.Tk):
         else:
             self.style = None
             # Modern font polish (Windows: Segoe UI) - fallback for non-ttkbootstrap
-            self.option_add("*Font", "Segoe UI 10")
+            self.option_add("*Font", "{Segoe UI} 10")
             self.option_add("*TButton.Padding", "10 6")
             self.option_add("*TNotebook.TabPadding", "12 6")
 
@@ -410,6 +410,15 @@ class SnapshotApp(tk.Tk):
         """Handle application closing - cleanup resources"""
         # Stop monitoring if active
         self.stop_monitoring()
+        # Silence playback and timecode, then release the ports
+        self.engine.stop()
+        self.timecode_generator.on_timecode_callback = None
+        self.timecode_generator.stop()
+        self.midi.all_notes_off()
+        # Closing while messages are still arriving can hang the driver
+        time.sleep(0.2)
+        self.midi.close_input()
+        self.midi.close_output()
         # Stop the application
         self.destroy()
 
@@ -798,18 +807,13 @@ class SnapshotApp(tk.Tk):
             # Parse fps option to get drop_frame setting
             fps, drop_frame = TimecodeGeneratorConfig.parse_fps_option(fps_option)
             
-            # Auto-convert format based on drop_frame setting
-            if drop_frame and ":" in start_tc:
-                # Convert colon to semicolon for drop-frame
-                start_tc = start_tc.replace(":", ";", 3)  # Only replace the last colon (frame separator)
-                self.tc_start_var.set(start_tc)  # Update UI with corrected format
-            elif not drop_frame and ";" in start_tc:
-                # Convert semicolon to colon for non-drop-frame
-                start_tc = start_tc.replace(";", ":")
+            normalized = TimecodeGeneratorConfig.normalize_start_timecode(start_tc, drop_frame)
+            if normalized != start_tc:
+                start_tc = normalized
                 self.tc_start_var.set(start_tc)  # Update UI with corrected format
             
             # Validate start timecode format
-            if not TimecodeGeneratorConfig.validate_start_timecode(start_tc, drop_frame):
+            if not TimecodeGeneratorConfig.validate_start_timecode(start_tc, drop_frame, fps):
                 # Don't show error dialog for auto-configuration, just don't configure
                 return
             
@@ -876,9 +880,6 @@ class SnapshotApp(tk.Tk):
             drop_frame = tc_config.get("drop_frame", False)
             start_tc = tc_config.get("start_timecode", "00:00:00:00")
             
-            # Update UI fields
-            self.tc_start_var.set(start_tc)
-            
             # Find matching fps option in dropdown
             fps_options = TimecodeGeneratorConfig.get_common_fps_options()
             for name, option_fps, option_df in fps_options:
@@ -888,6 +889,8 @@ class SnapshotApp(tk.Tk):
             else:
                 # Fallback to default if no match found
                 self.tc_fps_var.set("30 fps")
+            
+            self.tc_start_var.set(start_tc)
             
             # Configure the timecode generator if it has valid settings
             if fps and start_tc:

@@ -1,0 +1,228 @@
+{
+  "file_version": 1,
+  "cycle_duration": 8.0,
+  "repeats": 2,
+  "events": [
+    {
+      "time": 0,
+      "name": "C on",
+      "commands": [
+        {
+          "type": "note",
+          "channel": 0,
+          "note": 60,
+          "velocity": 90,
+          "on": true
+        },
+        {
+          "type": "note",
+          "channel": 0,
+          "note": 64,
+          "velocity": 90,
+          "on": true
+        },
+        {
+          "type": "note",
+          "channel": 0,
+          "note": 67,
+          "velocity": 90,
+          "on": true
+        }
+      ]
+    },
+    {
+      "time": 1.9,
+      "name": "C off",
+      "commands": [
+        {
+          "type": "note",
+          "channel": 0,
+          "note": 60,
+          "velocity": 0,
+          "on": false
+        },
+        {
+          "type": "note",
+          "channel": 0,
+          "note": 64,
+          "velocity": 0,
+          "on": false
+        },
+        {
+          "type": "note",
+          "channel": 0,
+          "note": 67,
+          "velocity": 0,
+          "on": false
+        }
+      ]
+    },
+    {
+      "time": 2,
+      "name": "Am on",
+      "commands": [
+        {
+          "type": "note",
+          "channel": 0,
+          "note": 57,
+          "velocity": 90,
+          "on": true
+        },
+        {
+          "type": "note",
+          "channel": 0,
+          "note": 60,
+          "velocity": 90,
+          "on": true
+        },
+        {
+          "type": "note",
+          "channel": 0,
+          "note": 64,
+          "velocity": 90,
+          "on": true
+        }
+      ]
+    },
+    {
+      "time": 3.9,
+      "name": "Am off",
+      "commands": [
+        {
+          "type": "note",
+          "channel": 0,
+          "note": 57,
+          "velocity": 0,
+          "on": false
+        },
+        {
+          "type": "note",
+          "channel": 0,
+          "note": 60,
+          "velocity": 0,
+          "on": false
+        },
+        {
+          "type": "note",
+          "channel": 0,
+          "note": 64,
+          "velocity": 0,
+          "on": false
+        }
+      ]
+    },
+    {
+      "time": 4,
+      "name": "F on",
+      "commands": [
+        {
+          "type": "note",
+          "channel": 0,
+          "note": 53,
+          "velocity": 90,
+          "on": true
+        },
+        {
+          "type": "note",
+          "channel": 0,
+          "note": 57,
+          "velocity": 90,
+          "on": true
+        },
+        {
+          "type": "note",
+          "channel": 0,
+          "note": 60,
+          "velocity": 90,
+          "on": true
+        }
+      ]
+    },
+    {
+      "time": 5.9,
+      "name": "F off",
+      "commands": [
+        {
+          "type": "note",
+          "channel": 0,
+          "note": 53,
+          "velocity": 0,
+          "on": false
+        },
+        {
+          "type": "note",
+          "channel": 0,
+          "note": 57,
+          "velocity": 0,
+          "on": false
+        },
+        {
+          "type": "note",
+          "channel": 0,
+          "note": 60,
+          "velocity": 0,
+          "on": false
+        }
+      ]
+    },
+    {
+      "time": 6,
+      "name": "G on",
+      "commands": [
+        {
+          "type": "note",
+          "channel": 0,
+          "note": 55,
+          "velocity": 90,
+          "on": true
+        },
+        {
+          "type": "note",
+          "channel": 0,
+          "note": 59,
+          "velocity": 90,
+          "on": true
+        },
+        {
+          "type": "note",
+          "channel": 0,
+          "note": 62,
+          "velocity": 90,
+          "on": true
+        }
+      ]
+    },
+    {
+      "time": 7.9,
+      "name": "G off",
+      "commands": [
+        {
+          "type": "note",
+          "channel": 0,
+          "note": 55,
+          "velocity": 0,
+          "on": false
+        },
+        {
+          "type": "note",
+          "channel": 0,
+          "note": 59,
+          "velocity": 0,
+          "on": false
+        },
+        {
+          "type": "note",
+          "channel": 0,
+          "note": 62,
+          "velocity": 0,
+          "on": false
+        }
+      ]
+    }
+  ],
+  "timecode_config": {
+    "fps": 30,
+    "drop_frame": false,
+    "start_timecode": "00:00:00:00"
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "file_version": 1,
+  "cycle_duration": 6.0,
+  "repeats": 1,
+  "events": [
+    {
+      "time": 0.5,
+      "name": "Start timecode",
+      "commands": [
+        {
+          "type": "start_tc",
+          "timecode": "01:00:00:00"
+        }
+      ]
+    },
+    {
+      "time": 1.0,
+      "name": "Cue 1",
+      "commands": [
+        {
+          "type": "note",
+          "channel": 0,
+          "note": 60,
+          "velocity": 100,
+          "on": true
+        }
+      ]
+    },
+    {
+      "time": 1.5,
+      "name": "Cue 1 off",
+      "commands": [
+        {
+          "type": "note",
+          "channel": 0,
+          "note": 60,
+          "velocity": 0,
+          "on": false
+        }
+      ]
+    },
+    {
+      "time": 3.0,
+      "name": "Cue 2",
+      "commands": [
+        {
+          "type": "note",
+          "channel": 0,
+          "note": 67,
+          "velocity": 100,
+          "on": true
+        }
+      ]
+    },
+    {
+      "time": 3.5,
+      "name": "Cue 2 off",
+      "commands": [
+        {
+          "type": "note",
+          "channel": 0,
+          "note": 67,
+          "velocity": 0,
+          "on": false
+        }
+      ]
+    },
+    {
+      "time": 5.0,
+      "name": "Stop timecode",
+      "commands": [
+        {
+          "type": "stop_tc"
+        }
+      ]
+    }
+  ],
+  "timecode_config": {
+    "fps": 25,
+    "drop_frame": false,
+    "start_timecode": "01:00:00:00"
+  }
+}

@@ -260,22 +260,23 @@ class TimecodeGeneratorConfig:
         raise ValueError(f"Unknown fps option: {option_text}")
     
     @staticmethod
-    def validate_start_timecode(timecode_str: str, drop_frame: bool = False) -> bool:
+    def normalize_start_timecode(timecode_str: str, drop_frame: bool = False) -> str:
+        """Use ';' before the frames for drop-frame and ':' everywhere else"""
+        tc_str = timecode_str.strip()
+        parts = tc_str.replace(";", ":").split(":")
+        if len(parts) != 4:
+            return tc_str
+        return ":".join(parts[:3]) + (";" if drop_frame else ":") + parts[3]
+
+    @staticmethod
+    def validate_start_timecode(timecode_str: str, drop_frame: bool = False,
+                                fps: Union[float, Fraction, int] = None) -> bool:
         """Validate start timecode string format"""
+        if fps is None:
+            fps = 29.97 if drop_frame else 30
         try:
-            # Remove any whitespace
-            tc_str = timecode_str.strip()
-            
-            # Auto-convert format based on drop_frame setting
-            if drop_frame and ":" in tc_str:
-                # Convert colon to semicolon for drop-frame
-                tc_str = tc_str.replace(":", ";", 3)  # Only replace the last colon (frame separator)
-            elif not drop_frame and ";" in tc_str:
-                # Convert semicolon to colon for non-drop-frame
-                tc_str = tc_str.replace(";", ":")
-            
-            # Parse the string
-            tc = Timecode(30, drop_frame, tc_str)  # Use 30 fps for validation
+            tc_str = TimecodeGeneratorConfig.normalize_start_timecode(timecode_str, drop_frame)
+            Timecode(fps, drop_frame, tc_str)
             return True
         except Exception:
             return False

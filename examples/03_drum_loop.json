@@ -1,0 +1,498 @@
+{
+  "file_version": 1,
+  "cycle_duration": 2.0,
+  "repeats": 4,
+  "events": [
+    {
+      "time": 0.0,
+      "name": "Step 1",
+      "commands": [
+        {
+          "type": "note",
+          "channel": 9,
+          "note": 42,
+          "velocity": 70,
+          "on": true
+        },
+        {
+          "type": "note",
+          "channel": 9,
+          "note": 36,
+          "velocity": 110,
+          "on": true
+        }
+      ]
+    },
+    {
+      "time": 0.06,
+      "name": "Step 1 off",
+      "commands": [
+        {
+          "type": "note",
+          "channel": 9,
+          "note": 42,
+          "velocity": 0,
+          "on": false
+        },
+        {
+          "type": "note",
+          "channel": 9,
+          "note": 36,
+          "velocity": 0,
+          "on": false
+        }
+      ]
+    },
+    {
+      "time": 0.125,
+      "name": "Step 2",
+      "commands": [
+        {
+          "type": "note",
+          "channel": 9,
+          "note": 42,
+          "velocity": 70,
+          "on": true
+        }
+      ]
+    },
+    {
+      "time": 0.185,
+      "name": "Step 2 off",
+      "commands": [
+        {
+          "type": "note",
+          "channel": 9,
+          "note": 42,
+          "velocity": 0,
+          "on": false
+        }
+      ]
+    },
+    {
+      "time": 0.25,
+      "name": "Step 3",
+      "commands": [
+        {
+          "type": "note",
+          "channel": 9,
+          "note": 42,
+          "velocity": 70,
+          "on": true
+        }
+      ]
+    },
+    {
+      "time": 0.31,
+      "name": "Step 3 off",
+      "commands": [
+        {
+          "type": "note",
+          "channel": 9,
+          "note": 42,
+          "velocity": 0,
+          "on": false
+        }
+      ]
+    },
+    {
+      "time": 0.375,
+      "name": "Step 4",
+      "commands": [
+        {
+          "type": "note",
+          "channel": 9,
+          "note": 42,
+          "velocity": 70,
+          "on": true
+        }
+      ]
+    },
+    {
+      "time": 0.435,
+      "name": "Step 4 off",
+      "commands": [
+        {
+          "type": "note",
+          "channel": 9,
+          "note": 42,
+          "velocity": 0,
+          "on": false
+        }
+      ]
+    },
+    {
+      "time": 0.5,
+      "name": "Step 5",
+      "commands": [
+        {
+          "type": "note",
+          "channel": 9,
+          "note": 42,
+          "velocity": 70,
+          "on": true
+        },
+        {
+          "type": "note",
+          "channel": 9,
+          "note": 38,
+          "velocity": 110,
+          "on": true
+        }
+      ]
+    },
+    {
+      "time": 0.56,
+      "name": "Step 5 off",
+      "commands": [
+        {
+          "type": "note",
+          "channel": 9,
+          "note": 42,
+          "velocity": 0,
+          "on": false
+        },
+        {
+          "type": "note",
+          "channel": 9,
+          "note": 38,
+          "velocity": 0,
+          "on": false
+        }
+      ]
+    },
+    {
+      "time": 0.625,
+      "name": "Step 6",
+      "commands": [
+        {
+          "type": "note",
+          "channel": 9,
+          "note": 42,
+          "velocity": 70,
+          "on": true
+        }
+      ]
+    },
+    {
+      "time": 0.685,
+      "name": "Step 6 off",
+      "commands": [
+        {
+          "type": "note",
+          "channel": 9,
+          "note": 42,
+          "velocity": 0,
+          "on": false
+        }
+      ]
+    },
+    {
+      "time": 0.75,
+      "name": "Step 7",
+      "commands": [
+        {
+          "type": "note",
+          "channel": 9,
+          "note": 42,
+          "velocity": 70,
+          "on": true
+        }
+      ]
+    },
+    {
+      "time": 0.81,
+      "name": "Step 7 off",
+      "commands": [
+        {
+          "type": "note",
+          "channel": 9,
+          "note": 42,
+          "velocity": 0,
+          "on": false
+        }
+      ]
+    },
+    {
+      "time": 0.875,
+      "name": "Step 8",
+      "commands": [
+        {
+          "type": "note",
+          "channel": 9,
+          "note": 42,
+          "velocity": 70,
+          "on": true
+        }
+      ]
+    },
+    {
+      "time": 0.935,
+      "name": "Step 8 off",
+      "commands": [
+        {
+          "type": "note",
+          "channel": 9,
+          "note": 42,
+          "velocity": 0,
+          "on": false
+        }
+      ]
+    },
+    {
+      "time": 1.0,
+      "name": "Step 9",
+      "commands": [
+        {
+          "type": "note",
+          "channel": 9,
+          "note": 42,
+          "velocity": 70,
+          "on": true
+        },
+        {
+          "type": "note",
+          "channel": 9,
+          "note": 36,
+          "velocity": 110,
+          "on": true
+        }
+      ]
+    },
+    {
+      "time": 1.06,
+      "name": "Step 9 off",
+      "commands": [
+        {
+          "type": "note",
+          "channel": 9,
+          "note": 42,
+          "velocity": 0,
+          "on": false
+        },
+        {
+          "type": "note",
+          "channel": 9,
+          "note": 36,
+          "velocity": 0,
+          "on": false
+        }
+      ]
+    },
+    {
+      "time": 1.125,
+      "name": "Step 10",
+      "commands": [
+        {
+          "type": "note",
+          "channel": 9,
+          "note": 42,
+          "velocity": 70,
+          "on": true
+        }
+      ]
+    },
+    {
+      "time": 1.185,
+      "name": "Step 10 off",
+      "commands": [
+        {
+          "type": "note",
+          "channel": 9,
+          "note": 42,
+          "velocity": 0,
+          "on": false
+        }
+      ]
+    },
+    {
+      "time": 1.25,
+      "name": "Step 11",
+      "commands": [
+        {
+          "type": "note",
+          "channel": 9,
+          "note": 42,
+          "velocity": 70,
+          "on": true
+        },
+        {
+          "type": "note",
+          "channel": 9,
+          "note": 36,
+          "velocity": 110,
+          "on": true
+        }
+      ]
+    },
+    {
+      "time": 1.31,
+      "name": "Step 11 off",
+      "commands": [
+        {
+          "type": "note",
+          "channel": 9,
+          "note": 42,
+          "velocity": 0,
+          "on": false
+        },
+        {
+          "type": "note",
+          "channel": 9,
+          "note": 36,
+          "velocity": 0,
+          "on": false
+        }
+      ]
+    },
+    {
+      "time": 1.375,
+      "name": "Step 12",
+      "commands": [
+        {
+          "type": "note",
+          "channel": 9,
+          "note": 42,
+          "velocity": 70,
+          "on": true
+        }
+      ]
+    },
+    {
+      "time": 1.435,
+      "name": "Step 12 off",
+      "commands": [
+        {
+          "type": "note",
+          "channel": 9,
+          "note": 42,
+          "velocity": 0,
+          "on": false
+        }
+      ]
+    },
+    {
+      "time": 1.5,
+      "name": "Step 13",
+      "commands": [
+        {
+          "type": "note",
+          "channel": 9,
+          "note": 42,
+          "velocity": 70,
+          "on": true
+        },
+        {
+          "type": "note",
+          "channel": 9,
+          "note": 38,
+          "velocity": 110,
+          "on": true
+        }
+      ]
+    },
+    {
+      "time": 1.56,
+      "name": "Step 13 off",
+      "commands": [
+        {
+          "type": "note",
+          "channel": 9,
+          "note": 42,
+          "velocity": 0,
+          "on": false
+        },
+        {
+          "type": "note",
+          "channel": 9,
+          "note": 38,
+          "velocity": 0,
+          "on": false
+        }
+      ]
+    },
+    {
+      "time": 1.625,
+      "name": "Step 14",
+      "commands": [
+        {
+          "type": "note",
+          "channel": 9,
+          "note": 42,
+          "velocity": 70,
+          "on": true
+        }
+      ]
+    },
+    {
+      "time": 1.685,
+      "name": "Step 14 off",
+      "commands": [
+        {
+          "type": "note",
+          "channel": 9,
+          "note": 42,
+          "velocity": 0,
+          "on": false
+        }
+      ]
+    },
+    {
+      "time": 1.75,
+      "name": "Step 15",
+      "commands": [
+        {
+          "type": "note",
+          "channel": 9,
+          "note": 42,
+          "velocity": 70,
+          "on": true
+        }
+      ]
+    },
+    {
+      "time": 1.81,
+      "name": "Step 15 off",
+      "commands": [
+        {
+          "type": "note",
+          "channel": 9,
+          "note": 42,
+          "velocity": 0,
+          "on": false
+        }
+      ]
+    },
+    {
+      "time": 1.875,
+      "name": "Step 16",
+      "commands": [
+        {
+          "type": "note",
+          "channel": 9,
+          "note": 42,
+          "velocity": 70,
+          "on": true
+        }
+      ]
+    },
+    {
+      "time": 1.935,
+      "name": "Step 16 off",
+      "commands": [
+        {
+          "type": "note",
+          "channel": 9,
+          "note": 42,
+          "velocity": 0,
+          "on": false
+        }
+      ]
+    }
+  ],
+  "timecode_config": {
+    "fps": 30,
+    "drop_frame": false,
+    "start_timecode": "00:00:00:00"
+  }
+}

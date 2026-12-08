@@ -1,0 +1,108 @@
+{
+  "file_version": 1,
+  "cycle_duration": 2.0,
+  "repeats": 3,
+  "events": [
+    {
+      "time": 0.0,
+      "name": "Marker 1",
+      "commands": [
+        {
+          "type": "cc",
+          "channel": 15,
+          "cc": 119,
+          "value": 1
+        }
+      ]
+    },
+    {
+      "time": 0.25,
+      "name": "Marker 2",
+      "commands": [
+        {
+          "type": "cc",
+          "channel": 15,
+          "cc": 119,
+          "value": 2
+        }
+      ]
+    },
+    {
+      "time": 0.5,
+      "name": "Marker 3",
+      "commands": [
+        {
+          "type": "cc",
+          "channel": 15,
+          "cc": 119,
+          "value": 3
+        }
+      ]
+    },
+    {
+      "time": 0.75,
+      "name": "Marker 4",
+      "commands": [
+        {
+          "type": "cc",
+          "channel": 15,
+          "cc": 119,
+          "value": 4
+        }
+      ]
+    },
+    {
+      "time": 1.0,
+      "name": "Marker 5",
+      "commands": [
+        {
+          "type": "cc",
+          "channel": 15,
+          "cc": 119,
+          "value": 5
+        }
+      ]
+    },
+    {
+      "time": 1.25,
+      "name": "Marker 6",
+      "commands": [
+        {
+          "type": "cc",
+          "channel": 15,
+          "cc": 119,
+          "value": 6
+        }
+      ]
+    },
+    {
+      "time": 1.5,
+      "name": "Marker 7",
+      "commands": [
+        {
+          "type": "cc",
+          "channel": 15,
+          "cc": 119,
+          "value": 7
+        }
+      ]
+    },
+    {
+      "time": 1.75,
+      "name": "Marker 8",
+      "commands": [
+        {
+          "type": "cc",
+          "channel": 15,
+          "cc": 119,
+          "value": 8
+        }
+      ]
+    }
+  ],
+  "timecode_config": {
+    "fps": 30,
+    "drop_frame": false,
+    "start_timecode": "00:00:00:00"
+  }
+}

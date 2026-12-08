@@ -1,0 +1,117 @@
+{
+  "file_version": 1,
+  "cycle_duration": 6.0,
+  "repeats": 1,
+  "events": [
+    {
+      "time": 0.0,
+      "name": "Hold C4",
+      "commands": [
+        {
+          "type": "note",
+          "channel": 0,
+          "note": 60,
+          "velocity": 100,
+          "on": true
+        }
+      ]
+    },
+    {
+      "time": 1.0,
+      "name": "Bend up",
+      "commands": [
+        {
+          "type": "pitch_bend",
+          "channel": 0,
+          "value14": 12288
+        }
+      ]
+    },
+    {
+      "time": 1.5,
+      "name": "Bend top",
+      "commands": [
+        {
+          "type": "pitch_bend",
+          "channel": 0,
+          "value14": 16383
+        }
+      ]
+    },
+    {
+      "time": 2.0,
+      "name": "Bend centre",
+      "commands": [
+        {
+          "type": "pitch_bend",
+          "channel": 0,
+          "value14": 8192
+        }
+      ]
+    },
+    {
+      "time": 3.0,
+      "name": "Channel pressure",
+      "commands": [
+        {
+          "type": "channel_pressure",
+          "channel": 0,
+          "value": 90
+        }
+      ]
+    },
+    {
+      "time": 3.5,
+      "name": "Poly aftertouch",
+      "commands": [
+        {
+          "type": "poly_aftertouch",
+          "channel": 0,
+          "note": 60,
+          "pressure": 100
+        }
+      ]
+    },
+    {
+      "time": 4.0,
+      "name": "Mod wheel",
+      "commands": [
+        {
+          "type": "cc",
+          "channel": 0,
+          "cc": 1,
+          "value": 127
+        }
+      ]
+    },
+    {
+      "time": 5.0,
+      "name": "Release and reset",
+      "commands": [
+        {
+          "type": "note",
+          "channel": 0,
+          "note": 60,
+          "velocity": 0,
+          "on": false
+        },
+        {
+          "type": "cc",
+          "channel": 0,
+          "cc": 1,
+          "value": 0
+        },
+        {
+          "type": "channel_pressure",
+          "channel": 0,
+          "value": 0
+        }
+      ]
+    }
+  ],
+  "timecode_config": {
+    "fps": 30,
+    "drop_frame": false,
+    "start_timecode": "00:00:00:00"
+  }
+}

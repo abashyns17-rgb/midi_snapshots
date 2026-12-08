@@ -1,90 +1,172 @@
 # Snapshot MIDI Engine
 
-A modular MIDI sequencer application with modern theming support.
+A test tool that sends timed MIDI to a device or to an application under test.
+It has a desktop UI for building sessions and a command line for automation.
 
-## Project Structure
+## Install
 
-```
-midi_snapshots/
-├─ engine_core.py        # Timing/scheduling + snapshot engine (no UI)
-├─ midi_io.py            # MIDI port discovery, open/close, send helpers, input queue
-├─ ui_actions_panel.py   # Actions/Commands editor as a reusable ttk.Frame
-└─ snapshot_app.py       # Tk app shell: ports, logs, timeline tree, theme, save/load
-```
-
-## Features
-
-- **Modular Architecture**: Clean separation of concerns with reusable components
-- **Modern Theming**: Support for ttkbootstrap themes (darkly, flatly, cyborg, morph, superhero, vapor)
-- **MIDI Sequencing**: Create timed actions with multiple MIDI commands
-- **Real-time Monitoring**: Monitor incoming MIDI messages
-- **Session Management**: Save/load sessions as JSON files
-- **Command Types**: Support for notes, CC, channel pressure, pitch bend, poly aftertouch
-
-## Installation
+Requires Python 3.10 or newer (tested on 3.10, 3.12 and 3.15).
 
 ```bash
-pip install ttkbootstrap mido python-rtmidi
-# or fallback:
-pip install sv-ttk mido python-rtmidi
+python -m pip install -r requirements.txt
 ```
 
-## Usage
+On Windows, `python-rtmidi` has no prebuilt package for Python 3.13 and newer,
+so pip compiles it. That needs the "Desktop development with C++" workload from
+Visual Studio or its Build Tools. Python 3.12 installs without a compiler.
+
+For timing tests use Python 3.12 or newer: on Windows, 3.10 can send about
+15 ms late.
+
+## Choosing a MIDI device
+
+The tool sends to ports that already exist. It does not create its own.
+
+To reach another application on the same PC, create a port in
+[loopMIDI](https://www.tobias-erichsen.de/software/loopmidi.html). Choose it as
+the **output** here and as the **input** in the other application.
+
+Use plain English letters in port names; other characters can show up garbled.
+
+## Quick start
 
 ```bash
+python snapshot_cli.py ports
+python snapshot_cli.py play examples/01_scale.json -p wavetable
 python snapshot_app.py
 ```
 
-## Architecture
+## Desktop UI
 
-### engine_core.py
-- Owns the session model and transport controls
-- Schedules "actions" at timestamps within a cycle
-- Dispatches commands to MidiIO
-- No Tk widgets - just logic plus minimal callbacks
+1. Pick a port under **MIDI OUT** and click **Connect OUT**. Until you connect,
+   nothing is sent, although the log still shows `SEND` lines.
+2. **Load Session** to open a file, for example one from [examples](examples/).
+3. **Start**, **Pause**, **Stop** and **Restart** control playback. Pause and
+   Stop send All Notes Off.
+4. Edit actions and commands on the **Actions** tab.
 
-### midi_io.py
-- Encapsulates all MIDI I/O operations
-- Port discovery, opening/closing, message sending/receiving
-- Thread-safe input queue for incoming messages
-- Parameter validation and clamping
+**MIDI IN** and the **MIDI I/O** tab only monitor incoming messages.
 
-### ui_actions_panel.py
-- Reusable Actions editor widget (ttk.Frame)
-- Manages action creation, command editing, and testing
-- Mutates engine.session and calls engine.play_action_now() for tests
-- Raises on_session_changed() callback for parent refresh
+The timecode generator is described in [TIMECODE_README.md](TIMECODE_README.md).
 
-### snapshot_app.py
-- Top-level Tkinter GUI shell
-- Composes all components together
-- Handles theming, file I/O, and UI coordination
-- Polls incoming MIDI queue and updates logs
+## Command line
 
-## Session Schema
+`-p` and `-l` accept a port's number from `ports`, its full name, or a part of
+the name that matches only one port.
+
+### Sessions
+
+```bash
+python snapshot_cli.py show examples/02_chords.json
+python snapshot_cli.py play examples/02_chords.json -p "loopMIDI Port"
+python snapshot_cli.py play examples/02_chords.json --dry-run
+```
+
+| Option | Meaning |
+|---|---|
+| `-r`, `--repeats N` | Override the repeat count |
+| `-d`, `--duration S` | Override the cycle length in seconds. Events after it are skipped |
+| `-l`, `--listen PORT` | Time each message (see below) |
+| `--dry-run` | Log without sending |
+
+Ctrl+C stops playback and sends All Notes Off.
+
+### One-shot actions
+
+```bash
+python snapshot_cli.py send note C4 --length 1 -p "loopMIDI Port"
+python snapshot_cli.py send sweep cc 0 127 --cc 7 --time 2 -p "loopMIDI Port"
+python snapshot_cli.py send program 5 --bank 129 -c 2 -p "loopMIDI Port"
+python snapshot_cli.py send note C4 --dry-run
+```
+
+| Group | Actions |
+|---|---|
+| Notes | `note`, `chord`, `note-on`, `note-off` |
+| Controllers | `cc`, `cc14`, `sweep`, `bend` |
+| Expression | `pressure`, `poly-pressure` |
+| Sounds and parameters | `program`, `rpn`, `nrpn` |
+| Transport and sync | `start`, `stop`, `continue`, `clock`, `song-position`, `song-select`, `mmc`, `locate` |
+| Other | `sysex`, `raw`, `tune`, `reset`, `panic` |
+
+`python snapshot_cli.py send --help` lists them, and
+`send ACTION --help` shows the arguments. Channels are 1-16. Notes are numbers
+or names (`C4` is 60).
+
+### Timing
+
+```bash
+python snapshot_cli.py play examples/08_timing_check.json -p "loopMIDI Port" -l "loopMIDI Port"
+```
+
+```
+SENT  at    0.2501s  due    0.2500s  late    0.13ms  B0 07 09
+HEARD at    0.2502s  due    0.2500s  late    0.23ms  B0 07 09
+```
+
+`SENT` is when the tool sent the message and `HEARD` is when it arrived on the
+listen port. `HEARD` is **not** when another application received or processed
+it. Timecode messages are not timed. The run ends with `Not heard: N`.
+
+For CI: `send --listen` exits with code 1 if a message is not heard.
+`play --listen` only reports it. Give CI steps a timeout.
+
+## Examples
+
+| File | Shows |
+|---|---|
+| `01_scale.json` | Note on and off |
+| `02_chords.json` | Several notes per action, with repeats |
+| `03_drum_loop.json` | Looped pattern on channel 10 |
+| `04_slider_sweep.json` | A controller moving up and down (CC 74) |
+| `05_expression.json` | Pitch bend, pressure, aftertouch, mod wheel |
+| `06_program_change.json` | Program change and bank select |
+| `07_timecode.json` | Starting and stopping timecode from a session |
+| `08_timing_check.json` | Evenly spaced markers on channel 16 for timing runs |
+
+## Session format
 
 ```json
 {
   "file_version": 1,
   "cycle_duration": 8.0,
+  "repeats": 1,
   "events": [
-    {
-      "time": 1.25,
-      "commands": [
-        {"type":"note","channel":0,"note":60,"velocity":100,"on":true},
-        {"type":"cc","channel":0,"cc":74,"value":64},
-        {"type":"channel_pressure","channel":0,"value":32},
-        {"type":"pitch_bend","channel":0,"value14":8192},
-        {"type":"poly_aftertouch","channel":0,"note":64,"pressure":45}
-      ]
-    }
-  ]
+    {"time": 1.25, "name": "Hit", "commands": [
+      {"type": "note", "channel": 0, "note": 60, "velocity": 100, "on": true}
+    ]}
+  ],
+  "timecode_config": {"fps": 30, "drop_frame": false, "start_timecode": "00:00:00:00"}
 }
 ```
 
-## Extensibility
+In files, `channel` is **0-15** (the UI and `send` show 1-16). A note stays on
+until a command with `"on": false` releases it.
 
-- **Add Program Change**: Extend midi_io.py, engine_core.py, and ui_actions_panel.py
-- **Add Looping**: Reset start_time after cycle completion
-- **Add Tempo Sync**: Convert bars/beats to seconds via BPM
-- **Add Drag-to-Reorder**: Reorder session["events"], then engine.sort_events()
+| `type` | Fields besides `channel` |
+|---|---|
+| `note` | `note`, `velocity`, `on` |
+| `cc` | `cc`, `value` |
+| `channel_pressure` | `value` |
+| `pitch_bend` | `value14` (0-16383, centre 8192) |
+| `poly_aftertouch` | `note`, `pressure` |
+| `program_change` | `program`, optionally `use_bank_select`, `bank_msb`, `bank_lsb` |
+| `start_tc` | `timecode` (no channel) |
+| `stop_tc` | none |
+
+## Tests
+
+```bash
+python -m unittest discover -s tests
+```
+
+The UI tests open a hidden window, so they need a desktop session.
+
+## Known limitations
+
+- MIDI timecode output does not follow the standard quarter-frame spacing (see
+  [TIMECODE_README.md](TIMECODE_README.md)).
+- The monitor and timecode threads update the UI directly, which can crash it.
+- No virtual port is created by the tool.
+
+Code layout is in [BACKEND_DOCUMENTATION.md](BACKEND_DOCUMENTATION.md).

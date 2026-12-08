@@ -1,0 +1,126 @@
+{
+  "file_version": 1,
+  "cycle_duration": 6.0,
+  "repeats": 1,
+  "events": [
+    {
+      "time": 0.0,
+      "name": "Piano",
+      "commands": [
+        {
+          "type": "program_change",
+          "channel": 0,
+          "program": 0
+        }
+      ]
+    },
+    {
+      "time": 0.2,
+      "name": "Play",
+      "commands": [
+        {
+          "type": "note",
+          "channel": 0,
+          "note": 60,
+          "velocity": 100,
+          "on": true
+        }
+      ]
+    },
+    {
+      "time": 1.5,
+      "name": "Stop",
+      "commands": [
+        {
+          "type": "note",
+          "channel": 0,
+          "note": 60,
+          "velocity": 0,
+          "on": false
+        }
+      ]
+    },
+    {
+      "time": 2.0,
+      "name": "Strings",
+      "commands": [
+        {
+          "type": "program_change",
+          "channel": 0,
+          "program": 48
+        }
+      ]
+    },
+    {
+      "time": 2.2,
+      "name": "Play",
+      "commands": [
+        {
+          "type": "note",
+          "channel": 0,
+          "note": 60,
+          "velocity": 100,
+          "on": true
+        }
+      ]
+    },
+    {
+      "time": 3.5,
+      "name": "Stop",
+      "commands": [
+        {
+          "type": "note",
+          "channel": 0,
+          "note": 60,
+          "velocity": 0,
+          "on": false
+        }
+      ]
+    },
+    {
+      "time": 4.0,
+      "name": "Bank select + program",
+      "commands": [
+        {
+          "type": "program_change",
+          "channel": 0,
+          "program": 80,
+          "use_bank_select": true,
+          "bank_msb": 0,
+          "bank_lsb": 0
+        }
+      ]
+    },
+    {
+      "time": 4.2,
+      "name": "Play",
+      "commands": [
+        {
+          "type": "note",
+          "channel": 0,
+          "note": 72,
+          "velocity": 100,
+          "on": true
+        }
+      ]
+    },
+    {
+      "time": 5.5,
+      "name": "Stop",
+      "commands": [
+        {
+          "type": "note",
+          "channel": 0,
+          "note": 72,
+          "velocity": 0,
+          "on": false
+        }
+      ]
+    }
+  ],
+  "timecode_config": {
+    "fps": 30,
+    "drop_frame": false,
+    "start_timecode": "00:00:00:00"
+  }
+}

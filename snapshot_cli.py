@@ -9,10 +9,12 @@ import heapq
 import itertools
 import json
 import sys
+import threading
 import time
 
 import mido
 
+import midi_oneshots
 from engine_core import SnapshotEngine, default_session, summarize_command
 from midi_io import MidiIO
 from timecode_generator import TimecodeGenerator
@@ -46,6 +48,58 @@ class Scheduler:
                 func(*args)
 
 
+class Timing:
+    """Times each session message: when due, when sent, when heard on the listen port"""
+
+    def __init__(self, out, engine=None):
+        self.engine = engine
+        self.out = out
+        self.due = None  # set only while a session event is running
+        self.pending = []  # (message, due) waiting to be heard
+        self.lock = threading.Lock()
+        self.began = None
+        if engine:
+            self._run_event = engine._run_event
+            engine._run_event = self.run_event
+
+    def run_event(self, idx):
+        offset = float(self.engine.session["events"][idx].get("time", 0.0))
+        self.due = self.engine.start_time + offset
+        if self.began is None:
+            self.began = self.engine.start_time
+        try:
+            self._run_event(idx)
+        finally:
+            self.due = None
+
+    def send(self, msg):
+        due = self.due
+        if due is not None:
+            # Recorded before sending: a loopback can answer immediately
+            with self.lock:
+                self.pending.append((msg, due))
+            self.report("SENT ", msg, due)
+        self.out.send(msg)
+
+    def receive(self, msg):
+        with self.lock:
+            for i, (sent, due) in enumerate(self.pending):
+                if sent == msg:
+                    del self.pending[i]
+                    break
+            else:
+                return
+        self.report("HEARD", msg, due)
+
+    def report(self, label, msg, due):
+        now = time.perf_counter()
+        print(f"{label} at {now - self.began:9.4f}s  due {due - self.began:9.4f}s  "
+              f"late {(now - due) * 1000:7.2f}ms  {msg.hex()}", flush=True)
+
+    def close(self):
+        self.out.close()
+
+
 def load_session(path):
     with open(path, encoding="utf-8") as f:
         data = json.load(f)
@@ -54,7 +108,7 @@ def load_session(path):
     return {**default_session(), **data}
 
 
-def find_port(wanted, names):
+def find_port(wanted, names, kind="output"):
     """Match a port by list number, exact name or unique part of the name"""
     if wanted in names:
         return wanted
@@ -64,7 +118,7 @@ def find_port(wanted, names):
     if len(matches) == 1:
         return matches[0]
     problem = "matches several" if matches else "matches no"
-    raise ValueError(f"'{wanted}' {problem} output ports (see: snapshot_cli.py ports)")
+    raise ValueError(f"'{wanted}' {problem} {kind} ports (see: snapshot_cli.py ports)")
 
 
 def cmd_ports(args):
@@ -99,6 +153,14 @@ def cmd_play(args):
     engine = SnapshotEngine(scheduler, midi, lambda text: print(text, flush=True))
     engine.session = session
     engine.timecode_generator = TimecodeGenerator(midi)
+    timing = listener = None
+    if args.listen is not None:
+        if args.dry_run:
+            raise ValueError("--listen needs a real output, not --dry-run")
+        name = find_port(args.listen, midi.list_inputs(), "input")
+        timing = midi.out = Timing(midi.out, engine)
+        listener = mido.open_input(name, callback=timing.receive)
+        time.sleep(0.2)  # the first message can be lost without this
     if args.duration is not None:
         engine.set_duration(args.duration)
     if args.repeats is not None:
@@ -107,6 +169,9 @@ def cmd_play(args):
     try:
         engine.start()
         scheduler.run_while(lambda: engine.state == "running")
+        if timing:
+            time.sleep(0.5)  # allow the last messages to arrive
+            print(f"Not heard: {len(timing.pending)}")
     except KeyboardInterrupt:
         print("\nStopped.")
     finally:
@@ -114,6 +179,68 @@ def cmd_play(args):
         engine.timecode_generator.stop()
         midi.all_notes_off()
         midi.close_output()
+        if listener:
+            # Closing while messages are still arriving can hang the driver
+            time.sleep(0.2)
+            listener.close()
+
+
+def send_timed(timeline, send, timing=None):
+    """Send (offset, message) pairs on schedule; release held notes if interrupted"""
+    held = {}
+    began = time.perf_counter()
+    if timing:
+        timing.began = began
+    try:
+        for offset, message in sorted(timeline, key=lambda item: item[0]):
+            due = began + offset
+            while (wait := due - time.perf_counter()) > 0:
+                time.sleep(min(wait, 0.001))
+            if timing:
+                timing.due = due
+            send(message)
+            if message.type == "note_on":
+                held[message.channel, message.note] = True
+            elif message.type == "note_off":
+                held.pop((message.channel, message.note), None)
+    except KeyboardInterrupt:
+        for channel, note in held:
+            send(mido.Message("note_off", channel=channel, note=note))
+        raise
+
+
+def cmd_send(args):
+    timeline = args.build(args)
+    if args.dry_run:
+        for offset, message in timeline:
+            print(f"{offset:9.4f}s  {message.hex()}  {message}")
+        return
+    if args.port is None:
+        raise ValueError("give an output with --port, or use --dry-run")
+    midi = MidiIO()
+    port_name = find_port(args.port, midi.list_outputs())
+    listen_name = (None if args.listen is None
+                   else find_port(args.listen, midi.list_inputs(), "input"))
+    out = mido.open_output(port_name)
+    timing = listener = None
+    try:
+        if listen_name:
+            timing = Timing(out)
+            listener = mido.open_input(listen_name, callback=timing.receive)
+            time.sleep(0.2)  # the first message can be lost without this
+            send_timed(timeline, timing.send, timing)
+            time.sleep(0.5)  # allow the last messages to arrive
+            print(f"Not heard: {len(timing.pending)}")
+        else:
+            send_timed(timeline, out.send)
+            print(f"Sent {len(timeline)} message(s) to {port_name}")
+    finally:
+        out.close()
+        if listener:
+            time.sleep(0.2)  # closing while messages arrive can hang the driver
+            listener.close()
+    if timing and timing.pending:
+        sys.exit(1)
 
 
 def main():
@@ -131,8 +258,17 @@ def main():
     play.add_argument("-p", "--port", help="output port: number or name")
     play.add_argument("-r", "--repeats", type=int, help="override repeat count")
     play.add_argument("-d", "--duration", type=float, help="override cycle length in seconds")
+    play.add_argument("-l", "--listen", help="input port to time messages on, e.g. the same loopback")
     play.add_argument("--dry-run", action="store_true", help="log messages without sending")
     play.set_defaults(func=cmd_play)
+
+    common = argparse.ArgumentParser(add_help=False)
+    common.add_argument("-p", "--port", help="output port: number or name")
+    common.add_argument("-l", "--listen", help="input port to time messages on")
+    common.add_argument("--dry-run", action="store_true", help="print bytes without sending")
+    send = sub.add_parser("send", help="send a one-shot action")
+    midi_oneshots.add_actions(send, common)
+    send.set_defaults(func=cmd_send)
 
     args = parser.parse_args()
     try:

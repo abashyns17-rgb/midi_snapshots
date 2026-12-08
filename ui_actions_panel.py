@@ -280,18 +280,22 @@ class ActionsPanel(ttk.Frame):
         # Assign original_index based on current position in the list
         original_index = len(self.engine.session["events"])
         self.engine.session["events"].append(create_action(0.0, original_index=original_index))
+        self._refresh_and_select(self.engine.session["events"][-1])
+
+    def _refresh_and_select(self, action):
+        """Refresh the parent, which re-sorts events, then reselect the same action"""
         self.on_session_changed()
-        idx = len(self.engine.session["events"]) - 1
-        self.load_action(idx)
+        events = self.engine.session["events"]
+        self.load_action(next(i for i, evt in enumerate(events) if evt is action))
 
     def apply_action_name(self):
         """Apply the name change to the selected action"""
         if self.selected_event_index is None:
             return
         new_name = self.action_name_var.get().strip()
-        self.engine.session["events"][self.selected_event_index]["name"] = new_name
-        self.on_session_changed()
-        self.load_action(self.selected_event_index)
+        action = self.engine.session["events"][self.selected_event_index]
+        action["name"] = new_name
+        self._refresh_and_select(action)
 
     def apply_action_time(self):
         """Apply the time change to the selected action"""
@@ -307,9 +311,9 @@ class ActionsPanel(ttk.Frame):
                                  f"Actions can only be created within the cycle duration.")
             return
             
-        self.engine.session["events"][self.selected_event_index]["time"] = t
-        self.on_session_changed()
-        self.load_action(self.selected_event_index)
+        action = self.engine.session["events"][self.selected_event_index]
+        action["time"] = t
+        self._refresh_and_select(action)
 
     def delete_selected_action(self):
         """Delete the selected action"""

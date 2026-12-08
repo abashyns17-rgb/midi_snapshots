@@ -176,6 +176,7 @@ class SnapshotEngine:
         self.elapsed_prior_pause = self.pause_time - self.start_time
         self._cancel_all()
         self._stop_progress_timer()
+        self.midi.all_notes_off()
 
     def stop(self) -> None:
         """Stop the engine and reset to start position"""
@@ -188,6 +189,7 @@ class SnapshotEngine:
         self.pause_time = None
         self.elapsed_prior_pause = 0.0
         self.current_repeat = 0  # Reset repeat counter
+        self.midi.all_notes_off()
         # Reset progress to 0 when stopping
         self.on_progress(0.0, self.get_duration())
 
@@ -305,6 +307,7 @@ class SnapshotEngine:
 
     # Progress timer management
     def _start_progress_timer(self):
+        self._stop_progress_timer()  # never run two tick chains
         self._tick_progress()
 
     def _stop_progress_timer(self):
@@ -322,6 +325,8 @@ class SnapshotEngine:
             duration = self.get_duration()
             remaining = max(0.0, duration - elapsed)
             
+            delay_ms = 50
+            
             if remaining <= 0.0:
                 # Cycle completed
                 self.current_repeat += 1
@@ -329,7 +334,11 @@ class SnapshotEngine:
                 
                 if self.current_repeat < repeats:
                     # More repeats needed - restart the cycle
-                    self.start_time = time.perf_counter()
+                    # Advance by exactly one cycle so lateness does not add up
+                    now = time.perf_counter()
+                    self.start_time += duration
+                    if now - self.start_time >= duration:
+                        self.start_time = now  # stalled too long to catch up
                     self._cancel_all()
                     self._schedule_all_events()
                     self.on_progress(0.0, duration)
@@ -340,8 +349,10 @@ class SnapshotEngine:
                     self.current_repeat = 0
             else:
                 self.on_progress(elapsed, duration)
+                # Wake at the cycle boundary rather than up to 50 ms after it
+                delay_ms = max(1, min(50, int(remaining * 1000)))
                 
-            self.progress_timer_id = self.root.after(50, self._tick_progress)
+            self.progress_timer_id = self.root.after(delay_ms, self._tick_progress)
         elif self.state == "paused":
             self.on_progress(self.elapsed_prior_pause, self.get_duration())
             self.progress_timer_id = self.root.after(200, self._tick_progress)

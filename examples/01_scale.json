@@ -1,0 +1,220 @@
+{
+  "file_version": 1,
+  "cycle_duration": 4.0,
+  "repeats": 1,
+  "events": [
+    {
+      "time": 0.0,
+      "name": "Note 1 on",
+      "commands": [
+        {
+          "type": "note",
+          "channel": 0,
+          "note": 60,
+          "velocity": 100,
+          "on": true
+        }
+      ]
+    },
+    {
+      "time": 0.4,
+      "name": "Note 1 off",
+      "commands": [
+        {
+          "type": "note",
+          "channel": 0,
+          "note": 60,
+          "velocity": 0,
+          "on": false
+        }
+      ]
+    },
+    {
+      "time": 0.5,
+      "name": "Note 2 on",
+      "commands": [
+        {
+          "type": "note",
+          "channel": 0,
+          "note": 62,
+          "velocity": 100,
+          "on": true
+        }
+      ]
+    },
+    {
+      "time": 0.9,
+      "name": "Note 2 off",
+      "commands": [
+        {
+          "type": "note",
+          "channel": 0,
+          "note": 62,
+          "velocity": 0,
+          "on": false
+        }
+      ]
+    },
+    {
+      "time": 1.0,
+      "name": "Note 3 on",
+      "commands": [
+        {
+          "type": "note",
+          "channel": 0,
+          "note": 64,
+          "velocity": 100,
+          "on": true
+        }
+      ]
+    },
+    {
+      "time": 1.4,
+      "name": "Note 3 off",
+      "commands": [
+        {
+          "type": "note",
+          "channel": 0,
+          "note": 64,
+          "velocity": 0,
+          "on": false
+        }
+      ]
+    },
+    {
+      "time": 1.5,
+      "name": "Note 4 on",
+      "commands": [
+        {
+          "type": "note",
+          "channel": 0,
+          "note": 65,
+          "velocity": 100,
+          "on": true
+        }
+      ]
+    },
+    {
+      "time": 1.9,
+      "name": "Note 4 off",
+      "commands": [
+        {
+          "type": "note",
+          "channel": 0,
+          "note": 65,
+          "velocity": 0,
+          "on": false
+        }
+      ]
+    },
+    {
+      "time": 2.0,
+      "name": "Note 5 on",
+      "commands": [
+        {
+          "type": "note",
+          "channel": 0,
+          "note": 67,
+          "velocity": 100,
+          "on": true
+        }
+      ]
+    },
+    {
+      "time": 2.4,
+      "name": "Note 5 off",
+      "commands": [
+        {
+          "type": "note",
+          "channel": 0,
+          "note": 67,
+          "velocity": 0,
+          "on": false
+        }
+      ]
+    },
+    {
+      "time": 2.5,
+      "name": "Note 6 on",
+      "commands": [
+        {
+          "type": "note",
+          "channel": 0,
+          "note": 69,
+          "velocity": 100,
+          "on": true
+        }
+      ]
+    },
+    {
+      "time": 2.9,
+      "name": "Note 6 off",
+      "commands": [
+        {
+          "type": "note",
+          "channel": 0,
+          "note": 69,
+          "velocity": 0,
+          "on": false
+        }
+      ]
+    },
+    {
+      "time": 3.0,
+      "name": "Note 7 on",
+      "commands": [
+        {
+          "type": "note",
+          "channel": 0,
+          "note": 71,
+          "velocity": 100,
+          "on": true
+        }
+      ]
+    },
+    {
+      "time": 3.4,
+      "name": "Note 7 off",
+      "commands": [
+        {
+          "type": "note",
+          "channel": 0,
+          "note": 71,
+          "velocity": 0,
+          "on": false
+        }
+      ]
+    },
+    {
+      "time": 3.5,
+      "name": "Note 8 on",
+      "commands": [
+        {
+          "type": "note",
+          "channel": 0,
+          "note": 72,
+          "velocity": 100,
+          "on": true
+        }
+      ]
+    },
+    {
+      "time": 3.9,
+      "name": "Note 8 off",
+      "commands": [
+        {
+          "type": "note",
+          "channel": 0,
+          "note": 72,
+          "velocity": 0,
+          "on": false
+        }
+      ]
+    }
+  ],
+  "timecode_config": {
+    "fps": 30,
+    "drop_frame": false,
+    "start_timecode": "00:00:00:00"
+  }
+}
