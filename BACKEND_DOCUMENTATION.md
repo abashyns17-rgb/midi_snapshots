@@ -54,7 +54,8 @@ midi.all_notes_off()
 midi.close_output()
 ```
 
-`MidiIO.open_output` and `open_input` report errors in a Tk dialog. Code that
-must not open windows should use `mido.open_output` and assign `midi.out`.
+`MidiIO.open_output` and `open_input` return `False` on failure and print the
+error to stderr. Pass `on_error(title, message)` to `MidiIO` to handle it
+yourself.
 
 `MidiIO` send helpers limit values to valid MIDI ranges.

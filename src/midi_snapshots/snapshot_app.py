@@ -43,7 +43,7 @@ class SnapshotApp(tk.Tk):
         self._setup_theming()
 
         # Initialize core components
-        self.midi = MidiIO()
+        self.midi = MidiIO(on_error=messagebox.showerror)
         self.engine = SnapshotEngine(self, self.midi, on_send_log=self.log_sent)
         self.engine.on_progress = self.update_progress
         

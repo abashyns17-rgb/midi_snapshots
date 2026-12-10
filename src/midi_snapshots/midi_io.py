@@ -5,21 +5,24 @@ Handles port discovery, opening/closing, and message sending/receiving
 """
 
 import queue
+import sys
 import mido
-from tkinter import messagebox
 from typing import Optional, List
 
 
 class MidiIO:
     """Encapsulates all MIDI I/O operations"""
     
-    def __init__(self, on_recv_callback=None):
+    def __init__(self, on_recv_callback=None, on_error=None):
         self.out_port_name: Optional[str] = None
         self.out: Optional[mido.ports.BaseOutput] = None
         self.in_port_name: Optional[str] = None
         self.inport: Optional[mido.ports.BaseInput] = None
         self.recv_queue: queue.Queue = queue.Queue()  # of mido.Message
         self._on_recv_callback = on_recv_callback
+        # on_error(title, message): the UI shows a dialog, everything else prints
+        self._on_error = on_error or (
+            lambda title, message: print(f"{title}: {message}", file=sys.stderr))
 
     def list_outputs(self) -> List[str]:
         """Get list of available MIDI output ports"""
@@ -45,7 +48,7 @@ class MidiIO:
             self.out_port_name = name
             return True
         except Exception as e:
-            messagebox.showerror("MIDI Output Error", f"Could not open output '{name}'.\n\n{e}")
+            self._on_error("MIDI Output Error", f"Could not open output '{name}'.\n\n{e}")
             self.out = None
             self.out_port_name = None
             return False
@@ -74,7 +77,7 @@ class MidiIO:
             self.in_port_name = name
             return True
         except Exception as e:
-            messagebox.showerror("MIDI Input Error", f"Could not open input '{name}'.\n\n{e}")
+            self._on_error("MIDI Input Error", f"Could not open input '{name}'.\n\n{e}")
             self.inport = None
             self.in_port_name = None
             return False

@@ -160,7 +160,6 @@ def cmd_play(args):
     if not args.dry_run:
         if args.port is None:
             raise ValueError("give an output with --port, or use --dry-run")
-        # Opened directly: MidiIO.open_output reports errors in a Tk dialog
         midi.out = mido.open_output(find_port(args.port, midi.list_outputs()))
 
     scheduler = Scheduler()
